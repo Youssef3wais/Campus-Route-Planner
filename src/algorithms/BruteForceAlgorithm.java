@@ -9,12 +9,12 @@ import java.util.concurrent.CancellationException;
 
 public class BruteForceAlgorithm {
 
-    public static final int INF = 1_000_000_000;
+    private static final long INF = Long.MAX_VALUE / 4;
 
     public static PathResult[][] bruteForce(Graph graph) {
 
         int n = graph.getNumberOfVertices();
-        int[][] matrix = graph.getWeightMatrix();
+        long[][] matrix = graph.getWeightMatrix();
 
         PathResult[][] results = new PathResult[n][n];
 
@@ -29,7 +29,7 @@ public class BruteForceAlgorithm {
         return results;
     }
 
-    private static PathResult findShortestPath(int source, int destination, int[][] matrix) {
+    private static PathResult findShortestPath(int source, int destination, long[][] matrix) {
 
         boolean[] visited = new boolean[matrix.length];
         List<Integer> currentPath = new ArrayList<>();
@@ -44,7 +44,7 @@ public class BruteForceAlgorithm {
             int current,
             int destination,
             long currentCost,
-            int[][] matrix,
+            long[][] matrix,
             boolean[] visited,
             List<Integer> currentPath
     ) {
@@ -54,10 +54,10 @@ public class BruteForceAlgorithm {
 
         // Destination reached
         if (current == destination) {
-            return new PathResult((int) currentCost, new ArrayList<>(currentPath));
+            return new PathResult(currentCost, new ArrayList<>(currentPath));
         }
 
-        int minDistance = INF;
+        long minDistance = INF;
         List<Integer> shortestPath = new ArrayList<>();
 
         // Try every possible next vertex
@@ -68,10 +68,9 @@ public class BruteForceAlgorithm {
                 continue;
             }
 
-            long newCost = currentCost + matrix[current][next];
+            long newCost = addDistance(currentCost, matrix[current][next]);
 
-
-            // means it still infinity -> skip
+            //means if it still infinity -> skip
             if (newCost >= INF) {
                 continue;
             }
@@ -100,5 +99,15 @@ public class BruteForceAlgorithm {
         }
 
         return new PathResult(minDistance, shortestPath);
+    }
+
+    private static long addDistance(long first, long second) {
+        if (first >= INF || second >= INF) {
+            return INF;
+        }
+        if (first > INF - second) {
+            return INF;
+        }
+        return first + second;
     }
 }

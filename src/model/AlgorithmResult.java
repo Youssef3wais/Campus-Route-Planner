@@ -5,21 +5,17 @@ import java.util.List;
 
 public class AlgorithmResult {
 
-    private final int[][] distanceMatrix;
+    private final long[][] distanceMatrix;
     //ex: to travel from (0, 3), we store 1 in nextMatrix[0][3]. This means: to travel from 0 to 3, the next vertex is 1.
     private final int[][] nextMatrix;
 
-    public AlgorithmResult(int[][] distanceMatrix, int[][] nextMatrix) {
+    public AlgorithmResult(long[][] distanceMatrix, int[][] nextMatrix) {
         this.distanceMatrix = distanceMatrix;
         this.nextMatrix = nextMatrix;
     }
 
-    public int[][] getDistanceMatrix() {
+    public long[][] getDistanceMatrix() {
         return distanceMatrix;
-    }
-
-    public int[][] getNextMatrix() {
-        return nextMatrix;
     }
 
     // Reconstruct the shortest path between two vertices

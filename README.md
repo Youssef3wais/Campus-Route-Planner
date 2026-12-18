@@ -1,13 +1,34 @@
 # Campus Route Planner
 
-Find shortest routes in a directed, weighted graph using exactly two algorithms:
-Brute Force and Floyd-Warshall.
+Campus Route Planner finds shortest routes in a directed, weighted graph using
+Brute Force DFS and Floyd-Warshall. It prints distance matrices, objective
+values, reconstructed routes, and a timing comparison.
+
+## Project structure
+
+- `src/App.java` starts input processing, runs both algorithms, and prints output.
+- `src/model/Graph.java` stores the vertex count and weighted adjacency matrix.
+- `src/model/PathResult.java` stores one route and its distance.
+- `src/model/AlgorithmResult.java` stores Floyd-Warshall distances and next-hop data.
+- `src/service/InputHandler.java` validates input and builds the graph.
+- `src/service/OutputHandler.java` formats matrices, objective values, and routes.
+- `src/service/AlgorithmComparator.java` compares distance matrices.
+- `src/algorithms/BruteForceAlgorithm.java` enumerates simple DFS paths.
+- `src/algorithms/FloydAlgorithm.java` runs Floyd-Warshall and reconstructs paths.
 
 ## Input format
 
-Each `.txt` file contains `V E`, then `E` lines of `from to weight`. Vertex IDs
-are zero-based; edges are directed; weights must be nonnegative integers. Duplicate
-edges keep their minimum weight. Example (`input/sample.txt`):
+```text
+V E
+from to weight
+...
+```
+
+Vertex IDs are zero-based. Edges are directed and weights are nonnegative.
+Duplicate directed edges keep the minimum weight. Whitespace may separate all
+values.
+
+Example:
 
 ```text
 4 5
@@ -18,104 +39,113 @@ edges keep their minimum weight. Example (`input/sample.txt`):
 2 3 2
 ```
 
-## Compile and run (PowerShell, from the project folder)
+Compile and run:
 
 ```powershell
 javac -d bin (Get-ChildItem src -Recurse -Filter *.java | ForEach-Object FullName)
 java -cp bin App input\sample.txt
-java -cp bin BenchmarkGenerator
 ```
 
-Omit the input argument to `App` to use `input/sample.txt`. The generator writes
-the fixed 12-building graph and 27 seeded graphs to `input/benchmarks`. Run each
-graph with `java -cp bin App input\benchmarks\sparse-v20-seed42.txt`, replacing
-the example filename as needed.
-
-Each algorithm has a five-minute limit. The report includes elapsed time and
-heap used before and after the run (these are snapshots, not peak memory).
-The objective value is the sum of finite shortest-path distances for distinct
-ordered vertex pairs; unreachable pairs and self-pairs are excluded.
-
-## Console output
-
-The program starts with the input filename and building count. For each completed
-algorithm, it prints a labeled shortest-distance matrix, the objective value, and
-a route table with `From`, `To`, `Distance`, and `Path` columns. Paths use arrows
-(for example, `0 -> 1 -> 3`); unreachable routes are labeled `unreachable`.
-After both results, it reports whether their distance matrices match, followed
-by a compact performance table with status, elapsed time, and heap snapshots.
-Timed-out algorithms are reported as `TIMEOUT`.
+If no input argument is supplied, `App` uses `input/sample.txt`.
 
 ## Algorithms
 
-**Brute Force:** For each ordered pair, depth-first search enumerates simple paths
-and keeps the least-cost route. With nonnegative weights, a shortest route can
-always be chosen simple. Self-routes have cost zero.
+### Brute Force
+
+For each ordered pair, DFS explores every simple path and retains the minimum
+cost. It does not revisit vertices in the current path.
 
 ```text
-for each source u, destination v:
-    DFS all paths from u to v without revisiting vertices
-    retain the path with minimum total weight
+for each source u:
+    for each destination v:
+        DFS(u, v, visited, currentCost)
+        retain the lowest-cost simple path
 ```
 
-Its worst-case running time is factorial/exponential in `V` because it enumerates
-simple paths; result storage is `O(V^2)` plus path data.
+Worst-case time is exponential/factorial in the number of vertices. Space is
+controlled by DFS depth and stored results and paths.
 
-**Floyd-Warshall:** Let `D(k,i,j)` be the shortest distance from `i` to `j` whose
-internal vertices are among `0..k`.
+### Floyd-Warshall
+
+Floyd-Warshall considers each vertex as a possible intermediate vertex:
 
 ```text
-D(-1,i,j) = weight(i,j)
-D(k,i,j) = min(D(k-1,i,j), D(k-1,i,k) + D(k-1,k,j))
+D[i][j] = min(D[i][j], D[i][k] + D[k][j])
+next[i][j] = next[i][k] if D[i][j] improves
 ```
 
-The implementation processes `k` outermost and stores the first next hop for
-path reconstruction. It runs in `O(V^3)` time and uses `O(V^2)` space.
+It runs in `O(V^3)` time and uses `O(V^2)` space. The next matrix reconstructs
+the first hop of every shortest route. `INF` is displayed for unreachable pairs.
 
-For the sample route `0 -> 3`, the initial cost is infinity. Considering vertex
-1 gives cost `2 + 6 = 8`; considering vertex 2 then improves it to
-`(2 + 1) + 2 = 5`, reconstructed as `[0, 1, 2, 3]`.
+| Algorithm | Time complexity | Space complexity |
+|---|---|---|
+| Brute Force | Exponential/factorial worst case | DFS depth plus `O(V^2)` results and paths |
+| Floyd-Warshall | `O(V^3)` | `O(V^2)` |
 
-## Comparison
-
-| Algorithm | Main rule | Time | Space | Optimality |
-|---|---|---:|---:|---|
-| Brute Force | Enumerate simple paths per pair | Factorial/exponential worst case | `O(V^2)` results, plus paths | Examines every simple route |
-| Floyd-Warshall | Allow one more intermediate vertex per stage | `O(V^3)` | `O(V^2)` | Recurrence considers every possible intermediate |
-
-The chart shows Floyd-Warshall's number of core triple-loop iterations; it is
-theoretical, not measured wall-clock time. Per-run timings and heap snapshots
-are printed by the program for each input graph.
-
-```mermaid
-xychart-beta
-    x-axis "Vertices" [20, 40, 80]
-    y-axis "Floyd-Warshall iterations" 0 --> 512000
-    bar [8000, 64000, 512000]
-```
+Brute Force becomes impractical as graph size grows because it enumerates simple
+paths. Floyd-Warshall scales predictably with the vertex count.
 
 ## Benchmarks
 
-`BenchmarkGenerator` uses seeds `42`, `43`, and `44` for each graph type and size:
+The official benchmark remains a separate input with 12 vertices and 20
+directed edges: `input/benchmarks/benchmark12.txt`. The nine experimental
+datasets are provided as static `.txt` files; the project does not generate
+them automatically.
 
-| Type | Vertices | Edges |
-|---|---|---|
-| Fixed benchmark | 12 | 21 |
-| Sparse | 20, 40, 80 | `4V` |
-| Dense | 20, 40, 80 | `floor(25% × V × (V-1))` |
-| Disconnected | 20, 40, 80 | `4V`, split into two components |
+Sparse graphs have relatively few edges (about `4V`). Dense graphs have about
+25% of all possible directed edges without self-loops. Disconnected graphs
+contain two separate vertex groups with edges only within each group.
 
-Run both algorithms on the same generated input with the command above. Brute
-Force may hit the five-minute limit on larger or denser graphs; the timeout is
-reported rather than allowing an unbounded run.
+| Graph type | Vertices | Edges | File |
+|---|---:|---:|---|
+| Sparse | 20 | 80 | `input/benchmarks/sparse20.txt` |
+| Sparse | 40 | 160 | `input/benchmarks/sparse40.txt` |
+| Sparse | 80 | 320 | `input/benchmarks/sparse80.txt` |
+| Dense | 20 | 95 | `input/benchmarks/dense20.txt` |
+| Dense | 40 | 390 | `input/benchmarks/dense40.txt` |
+| Dense | 80 | 1580 | `input/benchmarks/dense80.txt` |
+| Disconnected | 20 | 80 | `input/benchmarks/disconnected20.txt` |
+| Disconnected | 40 | 160 | `input/benchmarks/disconnected40.txt` |
+| Disconnected | 80 | 320 | `input/benchmarks/disconnected80.txt` |
 
-One local run of `benchmark12.txt` completed with matching distances and
-objective value `522`:
+Benchmark edge weights range from 1 through 100. All files use the input
+format described above.
 
-| Algorithm | Time (ms) |
-|---|---:|
-| Brute Force | 8.5241 |
-| Floyd-Warshall | 0.9530 |
+## Experimental results
 
-Timings vary by machine and JVM; the application prints fresh measurements on
-each run.
+Each algorithm has a five-minute timeout. Timed-out runs are labeled `TIMEOUT`
+and do not produce a result for comparison.
+
+### Official and edge cases
+
+Measured in the local environment:
+
+| Input | Brute Force | Floyd-Warshall | Match |
+|---|---:|---:|---|
+| benchmark12.txt | 5.307 ms | 0.936 ms | Yes |
+| zero-weight.txt | 3.563 ms | 0.596 ms | Yes |
+| equal-paths.txt | 3.864 ms | 0.718 ms | Yes |
+| disconnected.txt | 3.950 ms | 0.757 ms | Yes |
+| self-path.txt | 3.950 ms | 0.708 ms | Yes |
+| duplicate-edges.txt | 3.888 ms | 0.707 ms | Yes |
+
+The official graph produced objective value `559`. Edge-case objective values
+were `10`, `12`, `3`, `5`, and `14`, respectively. The equal-cost case had
+matching minimum distances; disconnected paths were unreachable; self-pairs had
+distance zero; and duplicate edges retained the minimum weight.
+
+### Experimental benchmarks
+
+Actual measurements collected locally:
+
+| Dataset | Brute Force | Floyd-Warshall | Match |
+|---|---:|---:|---|
+| sparse20.txt | 7034.240 ms | 1.637 ms | Yes |
+| dense20.txt | 64710.492 ms | 1.230 ms | Yes |
+| disconnected20.txt | 34.344 ms | 0.973 ms | Yes |
+| sparse40.txt | TIMEOUT at 300010.793 ms | 4.245 ms | Not compared |
+| disconnected40.txt | 39915.321 ms | 1.312 ms | Yes |
+| dense40.txt | not executed | not executed | not available |
+| sparse80.txt | not executed | not executed | not available |
+| dense80.txt | not executed | not executed | not available |
+| disconnected80.txt | not executed | not executed | not available |

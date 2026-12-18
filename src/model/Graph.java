@@ -2,9 +2,9 @@ package model;
 
 public class Graph {
 
-    private final int[][] weightMatrix;
+    private final long[][] weightMatrix;
 
-    public Graph(int[][] weightMatrix) {
+    public Graph(long[][] weightMatrix) {
         this.weightMatrix = weightMatrix;
     }
 
@@ -12,7 +12,7 @@ public class Graph {
         return weightMatrix.length;
     }
 
-    public int[][] getWeightMatrix() {
+    public long[][] getWeightMatrix() {
         return weightMatrix;
     }
 }

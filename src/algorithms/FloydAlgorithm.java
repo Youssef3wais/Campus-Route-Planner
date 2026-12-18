@@ -7,14 +7,14 @@ import java.util.concurrent.CancellationException;
 
 public class FloydAlgorithm {
 
-    public static final int INF = 1_000_000_000;
+    private static final long INF = Long.MAX_VALUE / 4;
 
     public static AlgorithmResult floyd(Graph graph) {
 
-        int[][] weightMatrix = graph.getWeightMatrix();
+        long[][] weightMatrix = graph.getWeightMatrix();
         int n = graph.getNumberOfVertices();
 
-        int[][] dist = new int[n][n];
+        long[][] dist = new long[n][n];
         int[][] next = new int[n][n];
 
         // Initialize distance and next matrices
@@ -47,12 +47,12 @@ public class FloydAlgorithm {
                     //if there is no path from k -> j skip.
                     if (dist[k][j] == INF) continue;        //handeles the same edge case
 
-                    int newDistance = dist[i][k] + dist[k][j];     
+                    long newDistance = addDistance(dist[i][k], dist[k][j]);
 
 
                     //dist[i][j] = Math.min(dist[i][j], dist[i][k] + dist[k][j]);
                     //but here we use this to update next matrix
-                    if (newDistance < dist[i][j] && newDistance < INF) {
+                    if (newDistance < dist[i][j]) {
                         dist[i][j] = newDistance;
 
                         // First step from i towards j
@@ -63,5 +63,16 @@ public class FloydAlgorithm {
         }
 
         return new AlgorithmResult(dist, next);
+    }
+
+    //handle infinity addition
+    private static long addDistance(long first, long second) {
+        if (first >= INF || second >= INF) {
+            return INF;
+        }
+        if (first > INF - second) {
+            return INF;
+        }
+        return first + second;
     }
 }

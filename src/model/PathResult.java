@@ -3,15 +3,15 @@ import java.util.List;
 
 public class PathResult {
 
-    private final int distance;
+    private final long distance;
     private final List<Integer> path;
 
-    public PathResult(int distance, List<Integer> path) {
+    public PathResult(long distance, List<Integer> path) {
         this.distance = distance;
         this.path = path;
     }
 
-    public int getDistance() {
+    public long getDistance() {
         return distance;
     }
 

@@ -11,7 +11,7 @@ public class AlgorithmComparator {
             AlgorithmResult floydResults
     ) {
 
-        int[][] floydDistances = floydResults.getDistanceMatrix();
+        long[][] floydDistances = floydResults.getDistanceMatrix();
 
         if (bruteResults.length != floydDistances.length) {
             return false;

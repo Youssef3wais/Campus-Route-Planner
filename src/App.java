@@ -22,7 +22,7 @@ public class App {
 
     public static void main(String[] args) throws Exception {
 
-        String inputFile = args.length > 0
+        String inputFile = args.length > 0  
                 ? args[0]
                 : "input/sample.txt";
 
@@ -50,28 +50,24 @@ public class App {
         }
 
         System.out.println("\nPERFORMANCE");
-        System.out.printf("%-18s %-12s %12s %16s %16s%n",
-                "Algorithm", "Status", "Time (ms)", "Heap before", "Heap after");
-        System.out.println("------------------------------------------------------------------------");
+        System.out.printf("%-18s %-12s %12s%n",
+                "Algorithm", "Status", "Time (ms)");
+        System.out.println("---------------------------------------------");
         printPerformance("Brute Force", bruteRun);
         printPerformance("Floyd-Warshall", floydRun);
     }
 
     private static <T> RunResult<T> run(Callable<T> task) {
-        Runtime runtime = Runtime.getRuntime();
-        long memoryBefore = runtime.totalMemory() - runtime.freeMemory();
         long start = System.nanoTime();
         ExecutorService executor = Executors.newSingleThreadExecutor();
         Future<T> future = executor.submit(task);
 
         try {
             T result = future.get(TIMEOUT_MINUTES, TimeUnit.MINUTES);
-            return new RunResult<>(result, elapsedMillis(start), memoryBefore,
-                    runtime.totalMemory() - runtime.freeMemory(), false);
+            return new RunResult<>(result, elapsedMillis(start), false);
         } catch (TimeoutException e) {
             future.cancel(true);
-            return new RunResult<>(null, elapsedMillis(start), memoryBefore,
-                    runtime.totalMemory() - runtime.freeMemory(), true);
+            return new RunResult<>(null, elapsedMillis(start), true);
         } catch (InterruptedException e) {
             future.cancel(true);
             Thread.currentThread().interrupt();
@@ -88,24 +84,18 @@ public class App {
     }
 
     private static void printPerformance(String name, RunResult<?> run) {
-        System.out.printf("%-18s %-12s %12.3f %,16d %,16d%n",
-                name, run.timedOut ? "TIMEOUT" : "completed", run.milliseconds,
-                run.memoryBefore, run.memoryAfter);
+        System.out.printf("%-18s %-12s %12.3f%n",
+                name, run.timedOut ? "TIMEOUT" : "completed", run.milliseconds);
     }
 
     private static final class RunResult<T> {
         private final T result;
         private final double milliseconds;
-        private final long memoryBefore;
-        private final long memoryAfter;
         private final boolean timedOut;
 
-        private RunResult(T result, double milliseconds, long memoryBefore,
-                          long memoryAfter, boolean timedOut) {
+        private RunResult(T result, double milliseconds, boolean timedOut) {
             this.result = result;
             this.milliseconds = milliseconds;
-            this.memoryBefore = memoryBefore;
-            this.memoryAfter = memoryAfter;
             this.timedOut = timedOut;
         }
     }

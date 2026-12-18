@@ -6,7 +6,7 @@ import model.PathResult;
 
 public class OutputHandler {
 
-    public static final int INF = 1_000_000_000;
+    private static final long INF = Long.MAX_VALUE / 4;
 
     public static void printHeader(String inputFile, int vertices) {
         System.out.println("CAMPUS ROUTE PLANNER");
@@ -17,7 +17,7 @@ public class OutputHandler {
     public static void printBruteForceResults(PathResult[][] results) {
 
         System.out.println("\nBRUTE FORCE");
-        int[][] distances = new int[results.length][results.length];
+        long[][] distances = new long[results.length][results.length];
         for (int i = 0; i < results.length; i++) {
             for (int j = 0; j < results.length; j++) {
                 distances[i][j] = results[i][j].getDistance();
@@ -37,7 +37,7 @@ public class OutputHandler {
 
     public static void printFloydResults(AlgorithmResult results) {
 
-        int[][] distances = results.getDistanceMatrix();
+        long[][] distances = results.getDistanceMatrix();
 
         System.out.println("\nFLOYD-WARSHALL");
         System.out.println("Shortest distance matrix:");
@@ -51,7 +51,7 @@ public class OutputHandler {
         }
     }
 
-    public static void printDistanceMatrix(int[][] matrix) {
+    private static void printDistanceMatrix(long[][] matrix) {
         System.out.print("       ");
         for (int j = 0; j < matrix.length; j++) {
             System.out.printf("%8d", j);
@@ -59,7 +59,7 @@ public class OutputHandler {
         System.out.println();
         for (int i = 0; i < matrix.length; i++) {
             System.out.printf("%5d  ", i);
-            for (int value : matrix[i]) {
+            for (long value : matrix[i]) {
                 System.out.printf("%8s", formatDistance(value));
             }
             System.out.println();
@@ -71,7 +71,7 @@ public class OutputHandler {
                 + (equal ? "MATCH" : "MISMATCH"));
     }
 
-    private static String formatDistance(int distance) {
+    private static String formatDistance(long distance) {
         return distance >= INF ? "INF" : String.valueOf(distance);
     }
 
@@ -94,18 +94,22 @@ public class OutputHandler {
         System.out.println("----------------------------------------------");
     }
 
-    private static void printPathRow(int from, int to, int distance,
+    private static void printPathRow(int from, int to, long distance,
                                      java.util.List<Integer> path) {
         System.out.printf("%-6d %-6d %-10s %s%n",
                 from, to, formatDistance(distance), formatPath(path));
     }
 
-    private static void printObjectiveValue(int[][] distances) {
+    private static void printObjectiveValue(long[][] distances) {
         long objective = 0;
         for (int i = 0; i < distances.length; i++) {
             for (int j = 0; j < distances.length; j++) {
                 if (i != j && distances[i][j] < INF) {
-                    objective += distances[i][j];
+                    if (objective > Long.MAX_VALUE - distances[i][j]) {
+                        objective = Long.MAX_VALUE;
+                    } else {
+                        objective += distances[i][j];
+                    }
                 }
             }
         }
