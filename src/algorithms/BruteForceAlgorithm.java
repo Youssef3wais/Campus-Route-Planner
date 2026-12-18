@@ -5,6 +5,7 @@ import model.PathResult;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CancellationException;
 
 public class BruteForceAlgorithm {
 
@@ -34,7 +35,7 @@ public class BruteForceAlgorithm {
         List<Integer> currentPath = new ArrayList<>();
 
         currentPath.add(source);
-        visited[source] = true;
+        visited[source] = true;           //protect us against cycles
 
         return explorePaths(source, destination, 0, matrix, visited, currentPath);
     }
@@ -47,6 +48,9 @@ public class BruteForceAlgorithm {
             boolean[] visited,
             List<Integer> currentPath
     ) {
+        if (Thread.currentThread().isInterrupted()) {
+            throw new CancellationException("Brute Force run timed out.");
+        }
 
         // Destination reached
         if (current == destination) {

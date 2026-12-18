@@ -3,6 +3,8 @@ package algorithms;
 import model.AlgorithmResult;
 import model.Graph;
 
+import java.util.concurrent.CancellationException;
+
 public class FloydAlgorithm {
 
     public static final int INF = 1_000_000_000;
@@ -32,6 +34,9 @@ public class FloydAlgorithm {
 
         // Floyd-Warshall algorithm
         for (int k = 0; k < n; k++) {
+            if (Thread.currentThread().isInterrupted()) {
+                throw new CancellationException("Floyd-Warshall run timed out.");
+            }
             for (int i = 0; i < n; i++) {
 
                 //if there is no path from i -> k skip.
@@ -44,8 +49,10 @@ public class FloydAlgorithm {
 
                     int newDistance = dist[i][k] + dist[k][j];     
 
-                    if (newDistance < dist[i][j] && newDistance < INF) {
 
+                    //dist[i][j] = Math.min(dist[i][j], dist[i][k] + dist[k][j]);
+                    //but here we use this to update next matrix
+                    if (newDistance < dist[i][j] && newDistance < INF) {
                         dist[i][j] = newDistance;
 
                         // First step from i towards j
