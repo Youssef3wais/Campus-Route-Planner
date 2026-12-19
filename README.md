@@ -87,6 +87,15 @@ paths. Floyd-Warshall scales predictably with the vertex count.
 
 ## Benchmarks
 
+The fixed requirements benchmark has 12 buildings (IDs 0–11) and 20 directed
+roads in `input/benchmarks/benchmark12.txt`:
+
+```text
+(0,1,4), (0,3,9), (1,2,3), (1,4,5), (2,5,6), (3,4,2), (3,6,7), (4,5,1),
+(4,7,4), (5,8,5), (6,7,3), (6,9,8), (7,8,2), (7,10,6), (8,11,4),
+(9,10,2), (10,11,3), (11,0,12), (2,9,10), (5,10,3)
+```
+
 Additional benchmark datasets cover 5, 10, 15, 20, 25, 30, 35, and 40
 buildings. Each file contains a sparse directed graph with two outgoing edges
 for each building:
@@ -136,6 +145,7 @@ Actual measurements collected locally:
 
 | Dataset | Brute Force | Floyd-Warshall | Match |
 |---|---:|---:|---|
+| benchmark12.txt | 62.797 ms | 4.095 ms | Yes |
 | sparse20.txt | 7034.240 ms | 1.637 ms | Yes |
 | dense20.txt | 64710.492 ms | 1.230 ms | Yes |
 | disconnected20.txt | 34.344 ms | 0.973 ms | Yes |
