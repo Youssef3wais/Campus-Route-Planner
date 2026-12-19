@@ -123,6 +123,13 @@ format described above.
 Each algorithm has a five-minute timeout. Timed-out runs are labeled `TIMEOUT`
 and do not produce a result for comparison.
 
+### Performance comparison
+
+The chart compares measured execution times and estimated memory consumption
+across the building-count benchmarks.
+
+![Campus Route Planner performance comparison](assets/algorithm-comparisons.webp)
+
 ### Experimental benchmarks
 
 Actual measurements collected locally:
