@@ -145,7 +145,6 @@ Actual measurements collected locally:
 
 | Dataset | Brute Force | Floyd-Warshall | Match |
 |---|---:|---:|---|
-| benchmark12.txt | 62.797 ms | 4.095 ms | Yes |
 | sparse20.txt | 7034.240 ms | 1.637 ms | Yes |
 | dense20.txt | 64710.492 ms | 1.230 ms | Yes |
 | disconnected20.txt | 34.344 ms | 0.973 ms | Yes |
@@ -155,12 +154,14 @@ Actual measurements collected locally:
 
 ### Building-count benchmarks
 
-Actual measurements collected locally for the new benchmark files:
+Actual measurements collected locally for the building-count benchmarks,
+including the fixed 12-building requirements benchmark:
 
 | Dataset | Buildings | Brute Force | Floyd-Warshall | Objective value | Match |
 |---|---:|---:|---:|---:|---|
 | benchmark5.txt | 5 | 4.065 ms | 0.721 ms | 772 | Yes |
 | benchmark10.txt | 10 | 4.753 ms | 0.980 ms | 6663 | Yes |
+| benchmark12.txt | 12 | 62.797 ms | 4.095 ms | 2521 | Yes |
 | benchmark15.txt | 15 | 18.631 ms | 0.964 ms | 23307 | Yes |
 | benchmark20.txt | 20 | 108.937 ms | 0.903 ms | 54368 | Yes |
 | benchmark25.txt | 25 | 1646.266 ms | 0.867 ms | 111364 | Yes |
