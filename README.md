@@ -87,10 +87,20 @@ paths. Floyd-Warshall scales predictably with the vertex count.
 
 ## Benchmarks
 
-The official benchmark remains a separate input with 12 vertices and 20
-directed edges: `input/benchmarks/benchmark12.txt`. The nine experimental
-datasets are provided as static `.txt` files; the project does not generate
-them automatically.
+Additional benchmark datasets cover 5, 10, 15, 20, 25, 30, 35, and 40
+buildings. Each file contains a sparse directed graph with two outgoing edges
+for each building:
+
+| Buildings | Edges | File |
+|---:|---:|---|
+| 5 | 10 | `input/benchmarks/benchmark5.txt` |
+| 10 | 20 | `input/benchmarks/benchmark10.txt` |
+| 15 | 30 | `input/benchmarks/benchmark15.txt` |
+| 20 | 40 | `input/benchmarks/benchmark20.txt` |
+| 25 | 50 | `input/benchmarks/benchmark25.txt` |
+| 30 | 60 | `input/benchmarks/benchmark30.txt` |
+| 35 | 70 | `input/benchmarks/benchmark35.txt` |
+| 40 | 80 | `input/benchmarks/benchmark40.txt` |
 
 Sparse graphs have relatively few edges (about `4V`). Dense graphs have about
 25% of all possible directed edges without self-loops. Disconnected graphs
@@ -100,13 +110,10 @@ contain two separate vertex groups with edges only within each group.
 |---|---:|---:|---|
 | Sparse | 20 | 80 | `input/benchmarks/sparse20.txt` |
 | Sparse | 40 | 160 | `input/benchmarks/sparse40.txt` |
-| Sparse | 80 | 320 | `input/benchmarks/sparse80.txt` |
 | Dense | 20 | 95 | `input/benchmarks/dense20.txt` |
-| Dense | 40 | 390 | `input/benchmarks/dense40.txt` |
-| Dense | 80 | 1580 | `input/benchmarks/dense80.txt` |
+| Dense | 40 | 390 | `input/benchmarks/dense40.txt` (not tested yet) |
 | Disconnected | 20 | 80 | `input/benchmarks/disconnected20.txt` |
 | Disconnected | 40 | 160 | `input/benchmarks/disconnected40.txt` |
-| Disconnected | 80 | 320 | `input/benchmarks/disconnected80.txt` |
 
 Benchmark edge weights range from 1 through 100. All files use the input
 format described above.
@@ -115,24 +122,6 @@ format described above.
 
 Each algorithm has a five-minute timeout. Timed-out runs are labeled `TIMEOUT`
 and do not produce a result for comparison.
-
-### Official and edge cases
-
-Measured in the local environment:
-
-| Input | Brute Force | Floyd-Warshall | Match |
-|---|---:|---:|---|
-| benchmark12.txt | 5.307 ms | 0.936 ms | Yes |
-| zero-weight.txt | 3.563 ms | 0.596 ms | Yes |
-| equal-paths.txt | 3.864 ms | 0.718 ms | Yes |
-| disconnected.txt | 3.950 ms | 0.757 ms | Yes |
-| self-path.txt | 3.950 ms | 0.708 ms | Yes |
-| duplicate-edges.txt | 3.888 ms | 0.707 ms | Yes |
-
-The official graph produced objective value `559`. Edge-case objective values
-were `10`, `12`, `3`, `5`, and `14`, respectively. The equal-cost case had
-matching minimum distances; disconnected paths were unreachable; self-pairs had
-distance zero; and duplicate edges retained the minimum weight.
 
 ### Experimental benchmarks
 
@@ -145,7 +134,18 @@ Actual measurements collected locally:
 | disconnected20.txt | 34.344 ms | 0.973 ms | Yes |
 | sparse40.txt | TIMEOUT at 300010.793 ms | 4.245 ms | Not compared |
 | disconnected40.txt | 39915.321 ms | 1.312 ms | Yes |
-| dense40.txt | not executed | not executed | not available |
-| sparse80.txt | not executed | not executed | not available |
-| dense80.txt | not executed | not executed | not available |
-| disconnected80.txt | not executed | not executed | not available |
+
+### Building-count benchmarks
+
+Actual measurements collected locally for the new benchmark files:
+
+| Dataset | Buildings | Brute Force | Floyd-Warshall | Objective value | Match |
+|---|---:|---:|---:|---:|---|
+| benchmark5.txt | 5 | 4.065 ms | 0.721 ms | 772 | Yes |
+| benchmark10.txt | 10 | 4.753 ms | 0.980 ms | 6663 | Yes |
+| benchmark15.txt | 15 | 18.631 ms | 0.964 ms | 23307 | Yes |
+| benchmark20.txt | 20 | 108.937 ms | 0.903 ms | 54368 | Yes |
+| benchmark25.txt | 25 | 1646.266 ms | 0.867 ms | 111364 | Yes |
+| benchmark30.txt | 30 | 29500.857 ms | 0.896 ms | 193159 | Yes |
+| benchmark35.txt | 35 | TIMEOUT at 300009.280 ms | 2.110 ms | 305046 | Not compared |
+| benchmark40.txt | 40 | TIMEOUT at 300013.045 ms | 3.003 ms | 458854 | Not compared |
