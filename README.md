@@ -111,7 +111,7 @@ contain two separate vertex groups with edges only within each group.
 | Sparse | 20 | 80 | `input/benchmarks/sparse20.txt` |
 | Sparse | 40 | 160 | `input/benchmarks/sparse40.txt` |
 | Dense | 20 | 95 | `input/benchmarks/dense20.txt` |
-| Dense | 40 | 390 | `input/benchmarks/dense40.txt` (not tested yet) |
+| Dense | 40 | 390 | `input/benchmarks/dense40.txt` |
 | Disconnected | 20 | 80 | `input/benchmarks/disconnected20.txt` |
 | Disconnected | 40 | 160 | `input/benchmarks/disconnected40.txt` |
 
@@ -134,6 +134,7 @@ Actual measurements collected locally:
 | disconnected20.txt | 34.344 ms | 0.973 ms | Yes |
 | sparse40.txt | TIMEOUT at 300010.793 ms | 4.245 ms | Not compared |
 | disconnected40.txt | 39915.321 ms | 1.312 ms | Yes |
+| dense40.txt | TIMEOUT at 300011.089 ms | 5.017 ms | Not compared |
 
 ### Building-count benchmarks
 
